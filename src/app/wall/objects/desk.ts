@@ -64,7 +64,7 @@ import { DayNight } from '../../day-night';
         <path fill="#e0d4b4" d="M9 13h156l11 5H18z" />
         <path fill="#d6c8a4" d="M18 18h158v19H18z" />
         <path stroke="#3a342a" stroke-width="1.400" stroke-dasharray="9 6" d="M112 27.500h56" />
-        <text class="sans" x="62" y="31.400" textLength="68" fill="#1e1a14">THE DRIVE</text>
+        <text class="sans" x="62" y="31.400" textLength="68" fill="#1e1a14"> DRIVE</text>
         <path fill="url(#spine)" d="M18 18h158v19H18z" />
       </g>
     </svg>
