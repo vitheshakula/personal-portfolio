@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+@import '@fontsource/covered-by-your-grace/latin-400.css';
+@import '@fontsource/nanum-pen-script/latin-400.css';
+@import '@fontsource/courier-prime/latin-400.css';
+@import '@fontsource/courier-prime/latin-700.css';
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+
+@theme inline {
+  --font-marker: 'Covered By Your Grace', cursive;
+  --font-pen: 'Nanum Pen Script', cursive;
+  --font-type: 'Courier Prime', monospace;
+  --font-print: 'Schibsted Grotesk Variable', sans-serif;
+  /* Whatever old-style book face the visitor already has: nothing to download. */
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif', serif;
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+}
+
+/*
+ * Colours run from day to night by --night, which lighting.ts sets on <html> along with
+ * --ambient, --light, --beam and --shadow. Read those here; never set them in CSS.
+ */
+:root {
+  color-scheme: light;
+
+  --dusk: calc(var(--night) * 100%);
+  --least: 12px; /* The smallest print. */
+  /* The writing turns from ink to chalk quickly, half-way, or it would match the wall and vanish. */
+  --chalk: clamp(0%, (var(--night) - 0.49) * 5000%, 100%);
+
+  --ink: color-mix(in srgb, #26231e, #15130f var(--dusk));
+  --ink-soft: color-mix(in srgb, #554d41, #3b362e var(--dusk));
+  --marker-red: color-mix(in srgb, #a62c22, #8c1f17 var(--dusk));
+  --marker-blue: color-mix(in srgb, #1d4a86, #163d72 var(--dusk));
+  --marker-green: color-mix(in srgb, #2c5a3a, #1f472c var(--dusk));
+
+  --wall: color-mix(in srgb, #f3e7ce, #3b4048 var(--dusk));
+  --wall-writing: color-mix(in srgb, #6b5433, #c3cbd4 var(--chalk));
+  --cast-ink: rgb(var(--shadow) / calc(0.34 * var(--shadow-strength)));
+
+  --paper: color-mix(in srgb, #fbf6ea, #efe6d3 var(--dusk));
+  --paper-aged: color-mix(in srgb, #efe3c8, #dccfb3 var(--dusk));
+  --board: color-mix(in srgb, #f5f6f3, #e0e3e0 var(--dusk));
+  --metal: color-mix(in srgb, #a9adac, #868c90 var(--dusk));
+  --metal-light: color-mix(in srgb, #d9dcda, #aab0b3 var(--dusk));
+  --metal-dark: color-mix(in srgb, #7b8080, #565c61 var(--dusk));
+  --tape: color-mix(in srgb, #e4d09d, #d3be8a var(--dusk));
+
+  --note-mustard: #e6bf58;
+  --note-sage: color-mix(in srgb, #b3c49a, #bccda3 var(--dusk));
+  --note-clay: color-mix(in srgb, #dfa88c, #ebb99f var(--dusk));
+  --note-sky: #a9c3cc;
+
+  --poster: color-mix(in srgb, #cf9433, #bb842c var(--dusk));
+  --blueprint: color-mix(in srgb, #2f5577, #213f5b var(--dusk));
+  --lanyard: color-mix(in srgb, #1f4d5c, #17404d var(--dusk));
+  --wood: color-mix(in srgb, #9c7a58, #77593f var(--dusk));
+  --kraft: #cdab7b;
+}
+
+:root[data-time='night'] {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--wall);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--marker-blue);
+  color: #fff;
+}
+
+/* One unit of the wall (wall.css). Registered, so it means the same inside nested containers. */
+@property --u {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+
+/* Shared fixings. Sizes are in em, so they scale with the piece they hold up. */
+@layer components {
+  /*
+   * Paper. The sheet itself sits behind the writing, so its edges can be cut unevenly
+   * without bending the text. Set --sheet for its colour and --crease for a fold.
+   */
+  .sheet {
+    isolation: isolate;
+  }
+
+  .sheet::before,
+  .sheet::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+  }
+
+  .sheet::before {
+    inset: 0;
+    background:
+      var(--crease, linear-gradient(transparent, transparent)),
+      url('/textures/paper.svg'),
+      var(--sheet, var(--paper));
+    background-blend-mode: multiply;
+    box-shadow: var(--cast);
+    filter: url(#edge);
+    transition:
+      box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.8s ease-out;
+  }
+
+  /* The bottom edge stands a little off the wall. */
+  .sheet::after {
+    z-index: -2;
+    inset: auto 3% 0.5em 5%;
+    height: 1em;
+    border-radius: 50%;
+    box-shadow: calc(0.7em * var(--shadow-x)) calc(0.7em * var(--shadow-y))
+          calc(0.7em * var(--shadow-blur)) var(--cast-ink);
+  }
+
+  /* A sheet brought close to be read, in the focus views. Too large to need the torn edge. */
+  .leaf {
+    --lift: 0;
+    --cast: 0 0.4em 1.1em rgb(0 0 0 / 0.4);
+    position: relative;
+    width: min(100% - 1rem, 44rem);
+    margin: 0 auto 1.4rem;
+    padding: clamp(1.1rem, 4vw, 2.4rem);
+    color: var(--ink);
+    font: 1.0625rem/1.5 var(--font-print);
+  }
+
+  .leaf::before {
+    filter: none;
+  }
+
+  .stamp-draft {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    border: 2px solid currentColor;
+    color: var(--marker-red);
+    font: 700 0.9rem/1.4 var(--font-type);
+    transform: rotate(-1.5deg);
+  }
+
+  .tape {
+    --z: 0.5em;
+    position: absolute;
+    width: 5.5em;
+    height: 1.6em;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.25), transparent 14% 84%, rgb(var(--shadow) / 0.18)),
+      linear-gradient(
+        96deg,
+        transparent 18%,
+        rgb(255 255 255 / 0.28) 19% 21%,
+        transparent 23% 64%,
+        rgb(var(--shadow) / 0.1) 65%,
+        transparent 68%
+      ),
+      color-mix(in srgb, var(--tape) 84%, transparent);
+    mask:
+      conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) left / 51% var(--z)
+        repeat-y,
+      conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) right / 51%
+        var(--z) repeat-y;
+  }
+
+  .pin {
+    --pin: #a5342a;
+    position: absolute;
+    z-index: 2;
+    width: 1.25em;
+    height: 1.25em;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 34% 30%,
+      color-mix(in srgb, var(--pin) 45%, white) 0 9%,
+      var(--pin) 38%,
+      color-mix(in srgb, var(--pin) 62%, black) 100%
+    );
+    box-shadow:
+      0.1em 0.15em 0.15em rgb(var(--shadow) / 0.5),
+      calc(0.7em * var(--shadow-x)) calc(0.7em * var(--shadow-y))
+          calc(0.7em * var(--shadow-blur) * 0.5) var(--cast-ink);
+  }
+
+  .sketch {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: url(#rough);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

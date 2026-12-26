@@ -1,0 +1,106 @@
+/* The background papers and marks: what was on the wall first. Placed in wall.css. */
+.blueprint,
+.poster {
+  /* Where it touches the wall, then where it stands off it. */
+  --cast: 0 0.08em 0.15em rgb(var(--shadow) / 0.35),
+    calc(0.4em * var(--shadow-x)) calc(0.4em * var(--shadow-y)) calc(0.4em * var(--shadow-blur)) var(--cast-ink);
+}
+
+/* Folded in six for years: the creases have gone pale, the bottom corner has lifted. */
+.blueprint {
+  --sheet: var(--blueprint);
+  --crease: linear-gradient(315deg, rgb(225 240 250 / 0.3), transparent 13%),
+    linear-gradient(
+      90deg,
+      transparent 32.6%,
+      rgb(225 240 250 / 0.3) 33.2%,
+      rgb(var(--shadow) / 0.3) 33.7%,
+      transparent 36% 64.5%,
+      rgb(var(--shadow) / 0.22) 66%,
+      rgb(225 240 250 / 0.26) 66.5%,
+      transparent 67.2%
+    ),
+    linear-gradient(transparent 48.8%, rgb(225 240 250 / 0.3) 49.6%, rgb(var(--shadow) / 0.3) 50.2%, transparent 53%);
+  color: #dfeaf2;
+}
+
+.blueprint::before {
+  background-blend-mode: normal, normal, normal, multiply, normal;
+  border-bottom-right-radius: 4em 0.9em;
+}
+
+/* The shadow under a lifted corner, deeper than the rest of the edge. */
+.blueprint::after,
+.poster::after {
+  inset: auto 1% 0.55em 45%;
+  box-shadow: calc(1.1em * var(--shadow-x)) calc(1em * var(--shadow-y)) calc(0.8em * var(--shadow-blur))
+    rgb(var(--shadow) / 0.42);
+  transform: rotate(2deg);
+}
+
+.blueprint text {
+  fill: currentColor;
+  font-family: var(--font-pen);
+}
+
+.poster {
+  --sheet: var(--poster);
+  /* Rolled, then folded once: worn along the fold, darker where the sun has not reached. */
+  --crease: linear-gradient(transparent 49.4%, rgb(60 36 8 / 0.3) 50%, rgb(60 36 8 / 0.08) 51%, transparent 54%),
+    linear-gradient(100deg, rgb(70 42 10 / 0.24), transparent 16% 82%, rgb(70 42 10 / 0.2));
+}
+
+.poster path {
+  fill: none;
+  stroke: #2a2015;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.poster .poster-block {
+  fill: rgb(42 32 21 / 0.16);
+  stroke: none;
+}
+
+.poster-type {
+  fill: #2a2015;
+  font: 850 46px var(--font-print);
+  letter-spacing: -0.03em;
+}
+
+.scrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--kraft) url('/textures/paper.svg');
+  background-blend-mode: multiply;
+  filter: url(#torn) drop-shadow(calc(0.25em * var(--shadow-x)) calc(0.25em * var(--shadow-y))
+          calc(0.25em * var(--shadow-blur) * 0.6) var(--cast-ink));
+}
+
+.scrap text {
+  fill: var(--ink);
+  font: 27px var(--font-pen);
+}
+
+/* The far lip of a crack catches the light. */
+.crack {
+  filter: drop-shadow(0.6px 1px 0 rgb(255 255 255 / calc(0.5 - 0.42 * var(--night))));
+}
+
+.crack path {
+  stroke: rgb(var(--shadow) / 0.4);
+  stroke-width: 1.4;
+}
+
+.crack .holes {
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.scrap .mug {
+  fill: none;
+  stroke: #6b3f1d;
+  stroke-width: 2.6;
+  opacity: 0.32;
+}

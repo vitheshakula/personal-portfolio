@@ -1,0 +1,147 @@
+<!-- Hand-drawn wobble and torn edges, shared by every drawing on the wall. -->
+<svg class="absolute size-0" aria-hidden="true">
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" />
+    <feDisplacementMap in="SourceGraphic" scale="3" />
+  </filter>
+  <filter id="edge" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="3" seed="5" />
+    <feDisplacementMap in="SourceGraphic" scale="4.5" />
+  </filter>
+  <filter id="torn" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="4" seed="8" />
+    <feDisplacementMap in="SourceGraphic" scale="9" />
+  </filter>
+</svg>
+
+<main class="stage">
+  <app-wall-writing />
+
+  <!-- Things that were on the wall first. Decorative only. -->
+  <div class="pointer-events-none contents" aria-hidden="true">
+    <!-- Settling cracks, and the holes of things that hung here before. -->
+    <svg class="decor crack" viewBox="0 0 300 220">
+      <path class="sketch" d="M6 4l34 22 12 30 40 18 16 36 44 14 22 34 50 10 28 44M92 74l30-8 22 8M174 124l8 26-6 22" />
+      <path class="holes" d="M40 150h.1M58 148h.1M226 34h.1M262 96h.1M118 190h.1" />
+    </svg>
+
+    <div class="decor blueprint sheet">
+      <i class="tape -left-[2em] top-[0.6em] -rotate-[38deg]"></i>
+      <svg viewBox="0 0 380 270" class="size-full">
+        <g class="sketch" stroke-width="1.6">
+          <path d="M22 60h84v46H22zM150 26h92v50h-92zM150 124h92v50h-92zM286 66h72v62h-72z" />
+          <path d="M106 78 150 52M106 90l44 56M242 52l44 32M242 148l44-40" />
+          <path d="M286 80c10 8 62 8 72 0M22 206h336M22 200v12M358 200v12M196 174v32" />
+          <path stroke-dasharray="5 6" d="M10 16h360v168H10z" />
+        </g>
+        <g font-size="19">
+          <text x="38" y="89">client</text>
+          <text x="180" y="57">api</text>
+          <text x="170" y="155">queue</text>
+          <text x="302" y="108">store</text>
+          <text x="134" y="236">keep it boring here</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="decor poster sheet">
+      <i class="tape -right-[2em] -top-[0.5em] rotate-[40deg]"></i>
+      <i class="tape -bottom-[0.4em] -left-[2em] rotate-[38deg]"></i>
+      <svg viewBox="0 0 280 400" class="size-full">
+        <path d="M0 236 280 150v250H0z" class="poster-block" />
+        <path d="M40 210l64-34 64 34-64 34zM104 244v66l64-34v-66zM40 210v66l64 34v-66z" />
+        <path d="M168 176l52-28 52 28-52 28zM220 204v54l52-28v-54zM168 176v54l52 28v-54z" />
+        <g class="poster-type">
+          <text x="18" y="56">BUILD</text>
+          <text x="18" y="100">BREAK</text>
+          <text x="18" y="144">REBUILD</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="decor scrap">
+      <i class="tape -top-[0.6em] left-[5em] rotate-[3deg]"></i>
+      <svg viewBox="0 0 250 160" class="relative size-full">
+        <g class="sketch" stroke-width="2.4">
+          <path d="M84 40c24-14 56-14 80 0M188 66c6 18 2 34-8 46M146 130c-16 6-32 6-46 1M64 108c-8-12-10-26-5-40" />
+          <path d="M154 30l11 10-14 5M191 101l-12 12-2-16M110 124l-12 7 11 8M52 78l8-12 8 12" />
+        </g>
+        <text x="40" y="58">idea</text>
+        <text x="172" y="58">build</text>
+        <text x="158" y="138">test</text>
+        <text x="52" y="136">fix</text>
+        <text x="96" y="92">again</text>
+        <!-- Someone put a mug down on it. -->
+        <path class="mug" d="M176 74a37 35 0 1 1-6 32M181 78a32 31 0 1 1-4 24" />
+      </svg>
+    </div>
+    <i class="decor leftover tape"></i>
+    <i class="decor leftover leftover-2 tape"></i>
+    <i class="decor leftover leftover-3 tape"></i>
+  </div>
+
+  <header>
+    <h1>
+      <span class="strip strip-title">The Wall</span>
+      <span class="sr-only">by {{ person.name }}.</span>
+    </h1>
+    <p>
+      <span class="strip strip-line">You either do it</span>
+      <span class="strip strip-line">or put it off the board.</span>
+    </p>
+  </header>
+
+  <article appWallPiece class="rideaze" [piece]="pieces.rideaze" (picked)="pick($event)">
+    <app-whiteboard />
+  </article>
+  <article appWallPiece class="quote" [piece]="pieces.quote" (picked)="pick($event)">
+    <app-quote-note />
+  </article>
+  <article appWallPiece class="nursery" [piece]="pieces.nursery" (picked)="pick($event)">
+    <app-nursery-papers />
+  </article>
+  <app-sticky-notes class="skills" (picked)="pick($event)" />
+  <article appWallPiece class="resume" [piece]="pieces.resume" (picked)="pick($event)">
+    <app-resume-sheet />
+  </article>
+  <article appWallPiece class="badge" [piece]="pieces.badge" (picked)="pick($event)">
+    <app-id-badge />
+  </article>
+  <article appWallPiece class="photo" [piece]="portrait" (picked)="pick($event)">
+    <app-pinned-photo />
+  </article>
+  <article appWallPiece class="notebook" [piece]="pieces.notebook" (picked)="pick($event)">
+    <app-notebook-page />
+  </article>
+
+  <app-desk />
+  <article appWallPiece class="on-desk manuscript" [piece]="pieces.manuscript" (picked)="pick($event)">
+    <div class="lying"><app-manuscript-pile /></div>
+  </article>
+  <article appWallPiece class="on-desk card" [piece]="pieces.card" (picked)="pick($event)">
+    <div class="lying"><app-visiting-card /></div>
+  </article>
+
+  <!-- The room's light falls over everything, so it sits on top. -->
+  <div class="light" aria-hidden="true">
+    <svg class="window" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMin slice">
+      <defs>
+        <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+      </defs>
+      <g class="panes" filter="url(#soft)">
+        <path d="M0 0h230v250H0zM256 0h230v250H256zM0 276h230v250H0zM256 276h230v250H256z" />
+        <path d="M0 552h230v250H0zM256 552h230v250H256z" />
+        <g class="leaves">
+          <path d="M520 700C430 560 380 430 300 330" />
+          <path d="M470 610c-60-10-110 10-140 50 50 20 110 0 140-50zM430 540c10-60 60-90 110-90-10 50-50 90-110 90z" />
+          <path d="M400 480c-60-20-110 0-150 30 50 30 110 20 150-30zM360 410c0-60 40-100 90-110 0 50-30 100-90 110z" />
+          <path d="M330 370c-50-20-100-10-130 20 40 20 90 20 130-20zM300 330c-10-50 10-90 50-110 10 40-10 90-50 110z" />
+        </g>
+      </g>
+    </svg>
+  </div>
+</main>
+
+<app-close-up [piece]="held()" (dismissed)="putBack()" />

@@ -1,0 +1,323 @@
+/*
+ * The wall is one photograph that always fits the window. Each composition below is a canvas of
+ * --cw by --ch design units. --u is the size of one unit: the largest that fits both ways, so a
+ * piece only ever scales whole. --across and --down stretch the gaps, never the pieces, when the
+ * window is a different shape from the canvas.
+ */
+:host {
+  display: block;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  container-type: size;
+  overflow: clip;
+  background: var(--wall) url('/textures/plaster.svg');
+  background-blend-mode: multiply;
+  transition: background-color 0.8s ease-out;
+}
+
+.stage {
+  --u: min(100cqw / var(--cw), 100cqh / var(--ch));
+  --across: min(100cqw / var(--cw), var(--u) * 1.2);
+  --down: calc(100cqh / var(--ch));
+  position: relative;
+  width: calc(var(--cw) * var(--across));
+  height: 100cqh;
+  margin-inline: auto;
+}
+
+/* --x, --y: where a piece hangs. --w: its width, from its real size --s. --ems: that width in its
+   own ems, so everything drawn inside it scales with it. */
+article,
+header,
+.skills,
+.decor {
+  position: absolute;
+  z-index: 2;
+  --w: calc(var(--s) * var(--scale));
+  top: calc(var(--y) * var(--down));
+  left: calc((var(--x) + var(--w) / 2) * var(--across) - var(--w) / 2 * var(--u));
+  width: calc(var(--w) * var(--u));
+}
+
+header {
+  z-index: 21; /* Above a lifted piece (20), so the title is never covered. */
+  font-size: calc(var(--w) * var(--u) / 20.6);
+}
+
+/* Lying on the desk, so it is measured from the bottom and seen at a slant. */
+.on-desk {
+  top: auto;
+  bottom: calc(var(--b) * var(--u));
+}
+
+.lying {
+  position: relative;
+  height: calc(var(--deep) * 1em);
+  filter: drop-shadow(calc(0.35em * var(--shadow-x)) 0.22em 0.28em rgb(var(--shadow) / 0.5));
+}
+
+.lying > * {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%) perspective(60em) rotateX(55deg) rotate(var(--lie));
+}
+
+.decor {
+  z-index: 1;
+  height: calc(var(--t) * var(--scale) * var(--u));
+  font-size: calc(12 * var(--u));
+  transform: rotate(var(--r));
+}
+
+/*
+ * How big things really are, once, for every composition: 232 units is the 210mm of an A4 sheet.
+ * A composition sets one --scale for all of them. The badge and the card are the exception. At
+ * true scale their print could not be read, so they are as small as it allows.
+ */
+.rideaze { --s: 580; --ems: 39.5; }
+.resume { --s: 232; --ems: 19; } /* A4 */
+.nursery { --s: 384; --ems: 26.25; } /* A4 sheet, B5 sketch, 10x15 and instant prints */
+.notebook { --s: 196; --ems: 18.5; } /* B5, torn */
+.skills { --s: 268; --ems: 24.6; } /* 76mm notes: 84 units each, and the gaps */
+.quote { --s: 115; --ems: 14.75; } /* 100x125mm note */
+.photo { --s: 98; --ems: 12.6; } /* 89x108mm instant print */
+.badge { --s: 60; --ems: 11.4; } /* 54x86mm */
+.card { --s: 100; --ems: 15; --deep: 5; --lie: -7deg; } /* 90x50mm */
+.manuscript { --s: 122; --ems: 14; --deep: 10.4; --lie: 6deg; } /* a short stack, smaller than A4 */
+.poster { --s: 236; --t: 337; }
+.blueprint { --s: 232; --t: 164; }
+.scrap { --s: 164; --t: 105; }
+.crack { --s: 220; --t: 150; }
+.leftover { --s: 60; --t: 21; }
+
+/* ---------- Phone: the whole wall in small. A tap brings a piece close enough to read. ---------- */
+.stage {
+  --cw: 390;
+  --ch: 760;
+  --scale: 0.47;
+  /* The desk lamp's bulb, from the middle and the bottom of the wall. */
+  --lamp-x: 160;
+  --lamp-y: 64;
+}
+
+header { --x: 14; --y: 12; --w: 196; }
+.rideaze { --x: 5; --y: 112; --r: -0.8deg; }
+.quote { --x: 282; --y: 108; --w: 103; --r: 2.4deg; } /* Readable where it hangs, even here. */
+.nursery { --x: 8; --y: 286; --r: 1deg; }
+.resume { --x: 200; --y: 292; --r: 1.6deg; }
+.badge { --x: 322; --y: 336; --r: -1.6deg; }
+.skills { --x: 8; --y: 498; --r: 0.6deg; }
+.notebook { --x: 184; --y: 490; --r: -2.2deg; }
+.photo { --x: 300; --y: 470; --w: 70; --r: 3deg; }
+.manuscript { --x: 150; --b: 15; }
+.card { --x: 66; --b: 24; }
+.crack { --x: 190; --y: 252; --r: 10deg; }
+.blueprint { --x: 254; --y: 226; --r: 5deg; }
+.poster { --x: 132; --y: 424; --r: -4deg; }
+.scrap { --x: 306; --y: 562; --r: 4deg; }
+.leftover { --x: 344; --y: 86; --r: 14deg; }
+.leftover-2 { --x: 150; --y: 486; --r: -32deg; }
+.leftover-3 { --x: 272; --y: 476; --r: 40deg; }
+
+/* Drawn a little over true size on a phone, so they can be picked out. */
+@media (max-width: 699.98px) and (max-aspect-ratio: 11/10) {
+  .badge { --s: 104; }
+  .skills { --s: 362; }
+  .card { --s: 142; }
+  .manuscript { --s: 176; }
+}
+
+/* ---------- Tablet, upright ---------- */
+@media (min-width: 700px) {
+  .stage {
+    --cw: 768;
+    --ch: 1024;
+    --scale: 0.86;
+    --lamp-x: -277;
+    --lamp-y: 106;
+  }
+
+  .rideaze { --x: 14; --y: 18; }
+  header { --x: 524; --y: 24; --w: 208; }
+  .skills { --x: 24; --y: 330; }
+  .quote { --x: 298; --y: 322; --w: 99; --r: -2.2deg; }
+  .nursery { --x: 428; --y: 308; }
+  .resume { --x: 22; --y: 552; --r: -1.4deg; }
+  .badge { --x: 312; --y: 640; --r: 1.6deg; }
+  .notebook { --x: 416; --y: 704; }
+  .photo { --x: 300; --y: 748; --w: 84; --r: 3deg; }
+  .manuscript { --x: 206; --b: 16; }
+  .card { --x: 358; --b: 34; }
+  .crack { --x: 230; --y: 480; }
+  .blueprint { --x: 350; --y: 500; --r: 4deg; }
+  .poster { --x: 150; --y: 536; --r: 3deg; }
+  .scrap { --x: 244; --y: 490; --r: 6deg; }
+  .leftover { --x: 496; --y: 10; }
+  .leftover-2 { --x: 700; --y: 880; }
+  .leftover-3 { --x: 6; --y: 546; }
+}
+
+/* ---------- Tablet on its side, and squarish windows ---------- */
+@media (min-aspect-ratio: 11/10) {
+  .stage {
+    --cw: 1024;
+    --ch: 768;
+    --scale: 0.8;
+    --lamp-x: -405;
+    --lamp-y: 106;
+  }
+
+  .rideaze { --x: 14; --y: 18; }
+  header { --x: 486; --y: 18; --w: 194; }
+  .quote { --x: 560; --y: 214; --w: 92; --r: 2.4deg; }
+  .nursery { --x: 713; --y: 28; }
+  .skills { --x: 24; --y: 318; }
+  .resume { --x: 336; --y: 322; --r: -1.2deg; }
+  .badge { --x: 610; --y: 450; --r: -1.4deg; }
+  .photo { --x: 700; --y: 436; --w: 78; --r: 3deg; }
+  .notebook { --x: 836; --y: 428; }
+  .manuscript { --x: 236; --b: 16; }
+  .card { --x: 420; --b: 32; }
+  .crack { --x: 210; --y: 280; }
+  .blueprint { --x: 476; --y: 340; }
+  .poster { --x: 246; --y: 306; }
+  .scrap { --x: 844; --y: 580; --r: -4deg; }
+  .leftover { --x: 690; --y: 14; }
+  .leftover-2 { --x: 966; --y: 390; }
+  .leftover-3 { --x: 20; --y: 520; }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-aspect-ratio: 3/2) {
+  .stage {
+    --cw: 1440;
+    --ch: 810;
+    --scale: 1;
+    --lamp-x: -586;
+    --lamp-y: 140;
+  }
+
+  .rideaze { --x: 22; --y: 20; }
+  header { --x: 618; --y: 20; --w: 240; }
+  .quote { --x: 896; --y: 52; --w: 115; --r: -2.2deg; }
+  .nursery { --x: 1048; --y: 32; --r: 1.2deg; }
+  .skills { --x: 64; --y: 388; --r: -0.6deg; }
+  .resume { --x: 634; --y: 232; --r: 1.8deg; }
+  .badge { --x: 904; --y: 404; }
+  .photo { --x: 990; --y: 456; --w: 98; --r: -3deg; }
+  .notebook { --x: 1150; --y: 486; --r: 1.6deg; }
+  .manuscript { --x: 420; --b: 20; }
+  .card { --x: 826; --b: 38; }
+  .crack { --x: 330; --y: 330; }
+  .blueprint { --x: 936; --y: 232; --r: 3deg; }
+  .poster { --x: 440; --y: 368; --r: -2.4deg; }
+  .scrap { --x: 336; --y: 560; --r: 2.4deg; }
+  .leftover { --x: 1010; --y: 16; }
+  .leftover-2 { --x: 1384; --y: 484; }
+  .leftover-3 { --x: 880; --y: 250; }
+}
+
+/* ---------- The title, on masking tape ---------- */
+.strip {
+  position: relative;
+  display: block;
+  width: fit-content;
+  background: var(--tape);
+  color: var(--ink);
+  box-shadow: 0 0.05em 0.12em rgb(var(--shadow) / 0.35);
+  white-space: nowrap;
+}
+
+.strip-title {
+  padding: 0.12em 0.4em 0;
+  font: 4.9em/1 var(--font-marker);
+  text-transform: uppercase;
+  transform: rotate(-2.2deg);
+}
+
+.strip-line {
+  padding: 0.12em 0.6em 0.02em;
+  font: 1.9em/1.1 var(--font-pen);
+  transform: translate(0.6em, 0.1em) rotate(0.9deg);
+}
+
+.strip-line + .strip-line {
+  transform: translate(1.2em, 0.2em) rotate(-0.8deg);
+}
+
+/* A smaller wall takes slightly smaller print, or the papers would stretch out of shape. Below
+   11px: a click brings any piece closer. */
+@media (max-height: 799.98px) {
+  .stage {
+    --least: 11px;
+  }
+}
+
+@media (max-width: 1099.98px), (max-height: 649.98px) {
+  .stage {
+    --least: 10px;
+  }
+}
+
+@media (max-width: 699.98px), (max-height: 499.98px) {
+  .stage {
+    --least: 0px;
+  }
+}
+
+/* ---------- Light: one lamp, sun or moon, placed by lighting.ts ---------- */
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  /* The desk lamp, the strip behind the desk, then the main light falling off into the corners. */
+  background:
+    radial-gradient(
+      circle calc(250 * var(--u)) at calc(50% + var(--lamp-x) * var(--across))
+        calc(100% - var(--lamp-y) * var(--u)),
+      rgb(255 236 200 / calc(0.95 * var(--lamp))),
+      rgb(255 226 178 / calc(0.5 * var(--lamp))) 45%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 62cqw 46cqh at 50% calc(100% - 60 * var(--u)),
+      rgb(255 220 190 / calc(0.55 * var(--backlight))),
+      transparent
+    ),
+    radial-gradient(
+    ellipse 70cqw 105cqh at calc(var(--light-x) * 1%) calc(var(--light-y) * 0.1%),
+    rgb(var(--light)),
+    rgb(var(--ambient)) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+.window {
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, rgb(var(--light)), white 60%);
+  opacity: var(--beam);
+  transition: opacity 0.8s ease-out;
+}
+
+.panes {
+  transform: translate(calc(var(--beam-x) * 1px), -60px) skewX(calc(var(--beam-slant) * 1deg))
+    rotate(calc(var(--beam-slant) * -0.35deg));
+}
+
+.leaves path {
+  fill: rgb(var(--ambient));
+  stroke: none;
+}
+
+.leaves path:first-child {
+  fill: none;
+  stroke: rgb(var(--ambient));
+  stroke-width: 7;
+}
